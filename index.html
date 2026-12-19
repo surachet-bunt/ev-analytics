@@ -1355,18 +1355,21 @@ async function refreshDisplay() {
       }
     });
     
-    // เรียงลำดับปีจากมากไปน้อย
+     // เรียงลำดับปีจากมากไปน้อย
     const yearsArr = Array.from(yearSet).sort((a, b) => b - a);
     const yearSelect = document.getElementById('selectInternalYear');
     let yearOpts = '<option value="ALL">-- แสดงทุกปี (All Years) --</option>';
 
-    // --- ส่วนที่ปรับปรุง: ดึงปีปัจจุบันของเครื่องมาเป็นค่าเริ่มต้น ---
-    const currentSystemYear = new Date().getFullYear().toString(); // ได้ค่า "2027"
+    // --- เงื่อนไขใหม่: เช็กปีปัจจุบันของเครื่อง (เช่น 2027) ถ้าพบในระบบ ให้ดึงมาแสดงทันที ---
+    const targetYear = new Date().getFullYear().toString(); // ได้ค่า "2027"
 
-    // ถ้ายังไม่มีการเลือกปีใดๆ หรือค่าเก่าไม่ถูกต้อง ให้เซ็ตเป็นปีปัจจุบันของเครื่อง
+    // ถ้ายังไม่ได้เลือกปี (หรือค่าว่าง) ให้ตรวจสอบว่ามีปีปัจจุบันไหม
     if (!currentInternalYear || currentInternalYear === '') {
-      // เช็กว่ามีปีปัจจุบันนี้อยู่ในระบบไหม ถ้ามีให้ใช้ ถ้าไม่มีให้ใช้ปีล่าสุดที่มีในฐานข้อมูลแทน
-      currentInternalYear = yearsArr.includes(currentSystemYear) ? currentSystemYear : (yearsArr.length > 0 ? yearsArr[0] : 'ALL');
+      if (yearsArr.includes(targetYear)) {
+        currentInternalYear = targetYear; // ถ้าเจอ 2027 ดึงมาโชว์ทันที!
+      } else {
+        currentInternalYear = yearsArr.length > 0 ? yearsArr.get(0) : 'ALL'; // ถ้าไม่เจอ ให้เอาปีล่าสุดที่มี
+      }
     }
 
     yearsArr.forEach(y => {
