@@ -1361,8 +1361,11 @@ async function refreshDisplay() {
     let yearOpts = '<option value="ALL">-- แสดงทุกปี (All Years) --</option>';
 
     // 2. กำหนดให้ปีเริ่มต้น (Default) เป็นปีล่าสุดเสมอ หากยังไม่ได้เลือก
- const latestYear = yearsArr.length > 0 ? yearsArr[0] : new Date().getFullYear().toString();
-       }
+    const latestYear = yearsArr.length > 0 ? yearsArr[0] : new Date().getFullYear().toString();
+    if (!currentInternalYear || currentInternalYear === '' || (currentInternalYear !== 'ALL' && !yearsArr.includes(currentInternalYear))) {
+      currentInternalYear = latestYear;
+    }
+
     yearsArr.forEach(y => {
       const sel = y === currentInternalYear ? 'selected' : '';
       yearOpts += `<option value="${y}" ${sel}>ปี ${y}</option>`;
