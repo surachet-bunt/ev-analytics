@@ -1355,26 +1355,27 @@ async function refreshDisplay() {
       }
     });
     
-    // 1. เรียงลำดับปีจากมากไปน้อย (ปีล่าสุดอยู่บนสุด เช่น 2026, 2025, 2024)
+    // เรียงลำดับปีจากมากไปน้อย
     const yearsArr = Array.from(yearSet).sort((a, b) => b - a);
     const yearSelect = document.getElementById('selectInternalYear');
     let yearOpts = '<option value="ALL">-- แสดงทุกปี (All Years) --</option>';
 
- // กำหนดให้ปีเริ่มต้น (Default) เป็นปีล่าสุดเสมอ หากยังไม่ได้เลือกหรือค่าไม่ถูกต้อง
-const currentSystemYear = new Date().getFullYear().toString();
-const latestYear = yearsArr.includes(currentSystemYear) ? currentSystemYear : (yearsArr.length > 0 ? yearsArr[0] : currentSystemYear);
+    // --- ส่วนที่ปรับปรุง: ดึงปีปัจจุบันของเครื่องมาเป็นค่าเริ่มต้น ---
+    const currentSystemYear = new Date().getFullYear().toString(); // ได้ค่า "2027"
 
-// ** เพิ่มบรรทัดนี้ เพื่อบังคับเซ็ตค่าให้ currentInternalYear เป็นปีล่าสุดทันทีเมื่อโหลดหน้าเว็บ **
-if (!currentInternalYear || currentInternalYear === '' || (currentInternalYear !== 'ALL' && !yearsArr.includes(currentInternalYear))) {
-  currentInternalYear = latestYear;
-}
+    // ถ้ายังไม่มีการเลือกปีใดๆ หรือค่าเก่าไม่ถูกต้อง ให้เซ็ตเป็นปีปัจจุบันของเครื่อง
+    if (!currentInternalYear || currentInternalYear === '') {
+      // เช็กว่ามีปีปัจจุบันนี้อยู่ในระบบไหม ถ้ามีให้ใช้ ถ้าไม่มีให้ใช้ปีล่าสุดที่มีในฐานข้อมูลแทน
+      currentInternalYear = yearsArr.includes(currentSystemYear) ? currentSystemYear : (yearsArr.length > 0 ? yearsArr[0] : 'ALL');
+    }
 
     yearsArr.forEach(y => {
       const sel = y === currentInternalYear ? 'selected' : '';
       yearOpts += `<option value="${y}" ${sel}>ปี ${y}</option>`;
     });
-   yearSelect.innerHTML = yearOpts;
-yearSelect.value = currentInternalYear; // บังคับให้หน้าเว็บเลือกตามค่านี้
+    
+    yearSelect.innerHTML = yearOpts;
+    yearSelect.value = currentInternalYear;
     
     processAndRenderInternalData(rawGlobalRawData);
     loadPrices();
