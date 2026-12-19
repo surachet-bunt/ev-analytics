@@ -1373,8 +1373,8 @@ if (!currentInternalYear || currentInternalYear === '' || (currentInternalYear !
       const sel = y === currentInternalYear ? 'selected' : '';
       yearOpts += `<option value="${y}" ${sel}>ปี ${y}</option>`;
     });
-    yearSelect.innerHTML = yearOpts;
-    if (currentInternalYear) yearSelect.value = currentInternalYear;
+   yearSelect.innerHTML = yearOpts;
+yearSelect.value = currentInternalYear; // บังคับให้หน้าเว็บเลือกตามค่านี้
     
     processAndRenderInternalData(rawGlobalRawData);
     loadPrices();
