@@ -1354,20 +1354,25 @@ async function refreshDisplay() {
         });
       }
     });
+    
+    // 1. เรียงลำดับปีจากมากไปน้อย (ปีล่าสุดอยู่บนสุด เช่น 2026, 2025, 2024)
     const yearsArr = Array.from(yearSet).sort((a, b) => b - a);
     const yearSelect = document.getElementById('selectInternalYear');
     let yearOpts = '<option value="ALL">-- แสดงทุกปี (All Years) --</option>';
 
-    const defaultYear = yearsArr.length > 0 ? yearsArr[0] : new Date().getFullYear().toString();
-    if (!currentInternalYear || (currentInternalYear !== 'ALL' && !yearsArr.includes(currentInternalYear))) {
-      currentInternalYear = defaultYear;
+    // 2. กำหนดให้ปีเริ่มต้น (Default) เป็นปีล่าสุดเสมอ หากยังไม่ได้เลือก
+    const latestYear = yearsArr.length > 0 ? yearsArr[0] : new Date().getFullYear().toString();
+    if (!currentInternalYear || currentInternalYear === '' || (currentInternalYear !== 'ALL' && !yearsArr.includes(currentInternalYear))) {
+      currentInternalYear = latestYear;
     }
+
     yearsArr.forEach(y => {
       const sel = y === currentInternalYear ? 'selected' : '';
       yearOpts += `<option value="${y}" ${sel}>ปี ${y}</option>`;
     });
     yearSelect.innerHTML = yearOpts;
     if (currentInternalYear) yearSelect.value = currentInternalYear;
+    
     processAndRenderInternalData(rawGlobalRawData);
     loadPrices();
     if (syncEl) syncEl.innerText = 'ซิงก์สำเร็จ';
