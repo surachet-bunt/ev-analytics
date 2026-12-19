@@ -1360,10 +1360,14 @@ async function refreshDisplay() {
     const yearSelect = document.getElementById('selectInternalYear');
     let yearOpts = '<option value="ALL">-- แสดงทุกปี (All Years) --</option>';
 
-    // 2. กำหนดให้ปีเริ่มต้น (Default) เป็นปีล่าสุดเสมอ หากยังไม่ได้เลือก
-    const currentSystemYear = new Date().getFullYear().toString();
-   const latestYear = yearsArr.includes(currentSystemYear) ? currentSystemYear : (yearsArr.length > 0 ? yearsArr[0] : currentSystemYear);
-    }
+ // กำหนดให้ปีเริ่มต้น (Default) เป็นปีล่าสุดเสมอ หากยังไม่ได้เลือกหรือค่าไม่ถูกต้อง
+const currentSystemYear = new Date().getFullYear().toString();
+const latestYear = yearsArr.includes(currentSystemYear) ? currentSystemYear : (yearsArr.length > 0 ? yearsArr[0] : currentSystemYear);
+
+// ** เพิ่มบรรทัดนี้ เพื่อบังคับเซ็ตค่าให้ currentInternalYear เป็นปีล่าสุดทันทีเมื่อโหลดหน้าเว็บ **
+if (!currentInternalYear || currentInternalYear === '' || (currentInternalYear !== 'ALL' && !yearsArr.includes(currentInternalYear))) {
+  currentInternalYear = latestYear;
+}
 
     yearsArr.forEach(y => {
       const sel = y === currentInternalYear ? 'selected' : '';
